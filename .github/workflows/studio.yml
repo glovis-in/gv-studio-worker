@@ -1,0 +1,48 @@
+name: Global Vision Studio worker
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: studio
+  cancel-in-progress: false
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: जाँच — कोई काम है?
+        id: peek
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          WORKER_KEY: ${{ secrets.WORKER_KEY }}
+        run: |
+          R=$(curl -s -m 30 -H "X-Worker-Key: $WORKER_KEY" "$PANEL_URL/api.php?a=peek" || echo '{}')
+          echo "$R"
+          echo "pending=$(echo "$R" | grep -o '"pending":[0-9]*' | cut -d: -f2)" >> $GITHUB_OUTPUT
+          echo "due=$(echo "$R" | grep -o '"due":[0-9]*' | cut -d: -f2)" >> $GITHUB_OUTPUT
+      - name: समय पर पोस्ट (शेड्यूल्ड)
+        if: steps.peek.outputs.due != '' && steps.peek.outputs.due != '0'
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          WORKER_KEY: ${{ secrets.WORKER_KEY }}
+        run: curl -s -m 300 "$PANEL_URL/cron.php?key=$WORKER_KEY"
+      - uses: actions/setup-python@v5
+        if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
+        with:
+          python-version: "3.11"
+      - name: सिस्टम पैकेज
+        if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2-dev pkg-config python3-dev libraqm0 libfribidi0 libharfbuzz0b
+      - name: Python पैकेज
+        if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
+        run: pip install -r requirements.txt
+      - name: वीडियो बनाओ
+        if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          WORKER_KEY: ${{ secrets.WORKER_KEY }}
+        run: python worker.py
