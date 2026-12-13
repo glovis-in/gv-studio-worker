@@ -1,0 +1,29 @@
+name: तैयार वीडियो पैनल में डालें
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "वीडियो और videos.json वाली ब्रांच"
+        required: true
+        default: import-media
+permissions:
+  contents: read
+concurrency:
+  group: studio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          path: media
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q requests
+      - name: पैनल में ड्राफ़्ट डालें
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          WORKER_KEY: ${{ secrets.WORKER_KEY }}
+        run: python import_ready.py media
