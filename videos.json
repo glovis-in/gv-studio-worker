@@ -1,35 +1,11 @@
 [
  {
-  "key": "gvresto_short",
-  "product": "gvresto",
-  "title": "GVResto: रेस्टोरेंट का स्मार्ट सिस्टम (शॉर्ट)",
-  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/qbp1bpw1tqgg1cu05akmdawt.mp4",
-  "caption": "",
-  "probe_only": true
- },
- {
-  "key": "billing_short",
-  "product": "billing",
-  "title": "बिलिंग सॉफ़्टवेयर: GST बिल WhatsApp पर",
-  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/u0h16sskibe5mapbv9grjyyd.mp4",
-  "caption": "",
-  "probe_only": true
- },
- {
-  "key": "clinic_short",
-  "product": "clinic",
-  "title": "क्लिनिक डेस्क ऐप: टोकन, पर्ची और लैब रिपोर्ट",
-  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/ubnghfr14z9aobfukbsjejz6.mp4",
-  "caption": "",
-  "probe_only": true
- },
- {
-  "key": "gvresto_long",
-  "product": "gvresto",
-  "title": "GVResto: पूरा परिचय, सेटअप और प्लान (Instagram के लिए)",
-  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/eqoppd6cuad40jnmm902ndvt.mp4",
-  "caption": "GVResto पूरा परिचय: QR ऑर्डर, किचन स्क्रीन, बिल और सेटअप\nग्राहक टेबल से ख़ुद ऑर्डर करे, स्टेटस फ़ोन पर लाइव देखे। कैशियर, कैप्टन और किचन, हर स्टाफ़ का अपना लॉगिन। मालिक पूरी सेल्स मोबाइल पर देखे।\nप्रिंटर, किचन स्क्रीन और टेबल QR का पूरा सेटअप Global Vision करता है। तीन प्लान: Starter, Standard और Pro।\nडेमो के लिए glovis.in पर संपर्क करें।\n#GVResto #RestaurantSoftware #RestaurantPOS #QROrdering #रेस्टोरेंट #GlobalVision",
-  "reencode": true,
+  "key": "parikshax",
+  "product": "parikshax",
+  "title": "ParikshaX: क्विज़ से पढ़ाई हुई मज़ेदार | Global Vision",
+  "file": "gv_parikshax_hi.mp4",
+  "thumb": "gv_parikshax_hi.jpg",
+  "caption": "ParikshaX: क्विज़ से पढ़ाई हुई मज़ेदार | Global Vision\nआपके स्कूल के नाम से बच्चों का अपना क्विज़ ऐप। हर जवाब के बाद सही उत्तर और उसकी छोटी सी सीख, पूरी क्लास का रिजल्ट, रैंक और Excel रिपोर्ट।\nपास होने वाले बच्चों के सर्टिफ़िकेट एक क्लिक में, स्कूल के नाम से, PDF या प्रिंट।\nस्कूल, कोचिंग और हॉस्टल के लिए। डेमो के लिए glovis.in पर Global Vision से संपर्क करें।\n#ParikshaX #QuizApp #OnlineExam #क्विज़ #स्कूल #कोचिंग #Education #GlobalVision",
   "lang": "hi"
  }
 ]
