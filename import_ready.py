@@ -9,6 +9,14 @@ for v in items:
         vp = os.path.join(D, v["file"]) if v.get("file") else os.path.join("/tmp", v["key"] + ".mp4")
         if v.get("src") and not v.get("file"):
             r = requests.get(v["src"], timeout=300); r.raise_for_status(); open(vp, "wb").write(r.content)
+        info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,r_frame_rate,sample_rate,channels,width,height", "-show_entries", "format=duration,bit_rate", "-of", "compact", vp], capture_output=True, text=True).stdout
+        print(v["key"], "मूल फ़ाइल:", info.replace("\n", " | "))
+        if v.get("probe_only"): continue
+        if v.get("reencode"):  # Instagram के लिए: H.264 High, yuv420p, 30fps, AAC 48kHz stereo, faststart
+            out = os.path.join("/tmp", v["key"] + "_ig.mp4")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vp, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", out], check=True)
+            vp = out
+            print(v["key"], "नई फ़ाइल:", subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,r_frame_rate,sample_rate,channels", "-of", "compact", vp], capture_output=True, text=True).stdout.replace("\n", " | "))
         tp = os.path.join(D, v["thumb"]) if v.get("thumb") else os.path.join("/tmp", v["key"] + ".jpg")
         if not v.get("thumb"):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.5", "-i", vp, "-frames:v", "1", "-vf", "scale=720:-2", "-q:v", "3", tp], check=True)
