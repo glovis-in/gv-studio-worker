@@ -1,11 +1,35 @@
 [
  {
-  "key": "vahan_saathi",
-  "product": "vahan_saathi",
-  "title": "वाहन साथी: बीमा, PUC और सर्विस की तारीख़ अब नहीं भूलेंगे | Global Vision",
-  "file": "gv_vahan_saathi_hi.mp4",
-  "thumb": "gv_vahan_saathi_hi.jpg",
-  "caption": "वाहन साथी: बीमा, PUC और सर्विस की तारीख़ अब नहीं भूलेंगे | Global Vision\n\nगाड़ी का बीमा, PUC, फिटनेस या सर्विस की तारीख़ पास आए तो वाहन साथी ऐप तीस दिन पहले से चेतावनी दिखाता है। हर गाड़ी के काग़ज़ों की तारीख़ें एक जगह, ईंधन, सर्विस और टोल का पूरा ख़र्च, गाड़ी का असली औसत, सरकारी जाँच के लिंक और आपात नंबर भी।\n\nकार, बाइक, टेम्पो और ट्रक, सबके लिए। आज ही अपनाएँ: glovis.in\n\n#वाहनसाथी #GlobalVision #VehicleApp #InsuranceReminder #PUC #गाड़ी #CarCare #BikeCare #FuelTracker #MadeInIndia",
+  "key": "gvresto_short",
+  "product": "gvresto",
+  "title": "GVResto: रेस्टोरेंट का स्मार्ट सिस्टम (शॉर्ट)",
+  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/qbp1bpw1tqgg1cu05akmdawt.mp4",
+  "caption": "",
+  "probe_only": true
+ },
+ {
+  "key": "billing_short",
+  "product": "billing",
+  "title": "बिलिंग सॉफ़्टवेयर: GST बिल WhatsApp पर",
+  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/u0h16sskibe5mapbv9grjyyd.mp4",
+  "caption": "",
+  "probe_only": true
+ },
+ {
+  "key": "clinic_short",
+  "product": "clinic",
+  "title": "क्लिनिक डेस्क ऐप: टोकन, पर्ची और लैब रिपोर्ट",
+  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/ubnghfr14z9aobfukbsjejz6.mp4",
+  "caption": "",
+  "probe_only": true
+ },
+ {
+  "key": "gvresto_long",
+  "product": "gvresto",
+  "title": "GVResto: पूरा परिचय, सेटअप और प्लान (Instagram के लिए)",
+  "src": "https://assets.vidiq.com/compositions/4fb2517e-60c0-4b06-a97b-d88662669af2/eqoppd6cuad40jnmm902ndvt.mp4",
+  "caption": "GVResto पूरा परिचय: QR ऑर्डर, किचन स्क्रीन, बिल और सेटअप\nग्राहक टेबल से ख़ुद ऑर्डर करे, स्टेटस फ़ोन पर लाइव देखे। कैशियर, कैप्टन और किचन, हर स्टाफ़ का अपना लॉगिन। मालिक पूरी सेल्स मोबाइल पर देखे।\nप्रिंटर, किचन स्क्रीन और टेबल QR का पूरा सेटअप Global Vision करता है। तीन प्लान: Starter, Standard और Pro।\nडेमो के लिए glovis.in पर संपर्क करें।\n#GVResto #RestaurantSoftware #RestaurantPOS #QROrdering #रेस्टोरेंट #GlobalVision",
+  "reencode": true,
   "lang": "hi"
  }
 ]
