@@ -14,9 +14,10 @@ for v in items:
         if v.get("probe_only"): continue
         if v.get("reencode"):  # Instagram के लिए: H.264 High, yuv420p, 30fps, AAC 48kHz stereo, faststart
             out = os.path.join("/tmp", v["key"] + "_ig.mp4")
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vp, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", out], check=True)
+            vf = ["-vf", "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.12[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1"] if v.get("vertical") else []
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vp] + vf + ["-flags", "+cgop", "-maxrate", "8M", "-bufsize", "16M", "-use_editlist", "0", "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"] + ["-map_metadata", "-1", out], check=True)
             vp = out
-            print(v["key"], "नई फ़ाइल:", subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,r_frame_rate,sample_rate,channels", "-of", "compact", vp], capture_output=True, text=True).stdout.replace("\n", " | "))
+            print(v["key"], "नई फ़ाइल:", subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,profile,pix_fmt,r_frame_rate,sample_rate,channels,width,height,bit_rate", "-show_entries", "format=duration,size", "-of", "compact", vp], capture_output=True, text=True).stdout.replace("\n", " | "))
         tp = os.path.join(D, v["thumb"]) if v.get("thumb") else os.path.join("/tmp", v["key"] + ".jpg")
         if not v.get("thumb"):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.5", "-i", vp, "-frames:v", "1", "-vf", "scale=720:-2", "-q:v", "3", tp], check=True)
