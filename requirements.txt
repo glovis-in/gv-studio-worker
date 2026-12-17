@@ -3,3 +3,4 @@ numpy
 pillow
 pycairo
 edge-tts
+playwright>=1.45

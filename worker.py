@@ -25,11 +25,17 @@ def main():
         wd = f"/tmp/job{jid}"
         try:
             lang = job["lang"]
-            if job["product"] == "custom":
-                spec = custom.custom_spec(json.loads(job["fields"] or "{}"), lang)
+            if job["product"] == "explainer":   # फ्लैट 2D एक्सप्लेनर (flat2d.py)
+                import flat2d
+                spec = flat2d.explainer_spec(json.loads(job["fields"] or "{}"), lang)
+                r = flat2d.build_explainer(spec, lang, wd, bool(int(job.get("voice", 1))), job.get("voice_kind", "f"),
+                                           build.tts, build.dur_of, build.music)
             else:
-                spec = job["product"]
-            r = build.build_video(spec, lang, wd, voice=bool(int(job.get("voice", 1))), voice_kind=job.get("voice_kind", "f"))
+                if job["product"] == "custom":
+                    spec = custom.custom_spec(json.loads(job["fields"] or "{}"), lang)
+                else:
+                    spec = job["product"]
+                r = build.build_video(spec, lang, wd, voice=bool(int(job.get("voice", 1))), voice_kind=job.get("voice_kind", "f"))
             with open(r["video"], "rb") as v, open(r["thumb"], "rb") as t:
                 api("upload", data={"id": jid, "caption": job.get("caption") or r["caption"], "title": r["title"], "duration": f'{r["duration"]:.1f}', "voice": int(r["voice"])},
                     files={"video": ("v.mp4", v, "video/mp4"), "thumb": ("t.jpg", t, "image/jpeg")})

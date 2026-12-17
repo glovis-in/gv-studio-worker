@@ -40,6 +40,9 @@ jobs:
       - name: Python पैकेज
         if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
         run: pip install -r requirements.txt
+      - name: ब्राउज़र (फ्लैट 2D एक्सप्लेनर के लिए)
+        if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
+        run: python -m playwright install --with-deps chromium
       - name: वीडियो बनाओ
         if: steps.peek.outputs.pending != '' && steps.peek.outputs.pending != '0'
         env:
