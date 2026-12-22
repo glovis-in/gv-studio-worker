@@ -48,7 +48,8 @@ def _cf_run(model: str, payload: dict, timeout=120) -> dict:
     acct, tok = os.environ["CF_ACCOUNT_ID"].strip(), os.environ["CF_API_TOKEN"].strip()
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
                       headers={"Authorization": "Bearer " + tok}, json=payload, timeout=timeout)
-    r.raise_for_status()
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
     j = r.json()
     if not j.get("success", True):
         raise RuntimeError(str(j.get("errors"))[:200])
@@ -132,11 +133,16 @@ def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
     full = f"{prompt}. {STYLE[look]}. {NEG}"
     if _cf_ok():
         try:
-            res = _cf_run("@cf/black-forest-labs/flux-1-schnell", {"prompt": full[:2000], "steps": 6, "seed": seed})
-            if res.get("image") and _save_img(base64.b64decode(res["image"]), out):
-                return "cloudflare"
+            for payload in ({"prompt": full[:2000], "steps": 6, "seed": seed}, {"prompt": full[:1500]}):
+                try:
+                    res = _cf_run("@cf/black-forest-labs/flux-1-schnell", payload)
+                except RuntimeError as e:
+                    log(f"तस्वीर: Cloudflare ({len(payload)} खाने) विफल: {str(e)[:300]}")
+                    continue
+                if res.get("image") and _save_img(base64.b64decode(res["image"]), out):
+                    return "cloudflare"
         except Exception as e:
-            log(f"तस्वीर: Cloudflare विफल ({str(e)[:120]})")
+            log(f"तस्वीर: Cloudflare विफल ({str(e)[:200]})")
     global _POLL_OFF
     for attempt in range(0 if _POLL_OFF else 3):
         try:
