@@ -3,7 +3,7 @@ on:
   push:
     branches: [sample/scenic]
 permissions:
-  contents: read
+  contents: write
 jobs:
   sample:
     runs-on: ubuntu-latest
@@ -22,3 +22,11 @@ jobs:
         with:
           name: scenic-sample
           path: out/
+      - name: नमूना ब्रांच में रखें
+        run: |
+          git config user.name "studio-sample"; git config user.email "studio-sample@users.noreply.github.com"
+          git checkout --orphan sample/scenic-out
+          git rm -rfq --cached .
+          git add -f out/
+          git commit -qm "नमूना वीडियो"
+          git push -f origin sample/scenic-out
