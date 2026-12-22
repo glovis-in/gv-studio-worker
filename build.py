@@ -13,8 +13,40 @@ def dur_of(path):
     return float(r.stdout.strip() or 0)
 
 
+GOOGLE_VOICES = {"f": "Aoede", "m": "Enceladus"}   # Chirp3-HD: VBFC और NewsBot वाली प्राकृतिक आवाज़ें
+
+
+def tts_google(text, lang, out, voice_kind="f"):
+    """Google Cloud TTS (Chirp3-HD Aoede/Enceladus)। कुंजी: secret GOOGLE_TTS_KEY। सफल हो तो wav पथ, वरना None।"""
+    key = os.environ.get("GOOGLE_TTS_KEY", "").strip()
+    if not key or not (text or "").strip():
+        return None
+    import base64, requests
+    code = "hi-IN" if lang == "hi" else "en-IN"
+    name = f"{code}-Chirp3-HD-{GOOGLE_VOICES.get(voice_kind, 'Aoede')}"
+    try:
+        r = requests.post("https://texttospeech.googleapis.com/v1/text:synthesize", params={"key": key}, timeout=90, json={
+            "input": {"text": text}, "voice": {"languageCode": code, "name": name},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000, "speakingRate": float(os.environ.get("TTS_RATE") or 0.96)}})
+        if r.status_code != 200:
+            print(f"Google TTS ({name}) HTTP {r.status_code}: {r.text[:200]}"); return None
+        audio = base64.b64decode(r.json().get("audioContent", ""))
+        if len(audio) < 1000:
+            return None
+        wav = os.path.splitext(out)[0] + ".wav"
+        with open(wav, "wb") as f:
+            f.write(audio)
+        return wav
+    except Exception as e:
+        print("Google TTS विफल:", e); return None
+
+
 def tts(text, lang, out, voice_kind="f", rate="+0%"):
-    """सफल हो तो mp3 पथ, वरना None (तब वीडियो बिना आवाज़ के, सिर्फ़ संगीत के साथ बनता है)।"""
+    """सफल हो तो आवाज़ फ़ाइल का पथ, वरना None (तब वीडियो बिना आवाज़ के, सिर्फ़ संगीत के साथ बनता है)।
+    पहले Google की Aoede (महिला) / Enceladus (पुरुष), कुंजी न हो या न चले तो मुफ़्त edge-tts (Swara/Madhur)।"""
+    g = tts_google(text, lang, out, voice_kind)
+    if g:
+        return g
     try:
         import edge_tts
         v = (VOICES_M if voice_kind == "m" else VOICES)[lang]

@@ -28,13 +28,14 @@ STYLE = {
     "real": ("photorealistic documentary photograph, natural light, true colours, shallow depth of field, 35mm lens, "
              "everyday Indian setting and ordinary Indian people, vertical composition with the subject in the centre"),
 }
-NEG = "no text, no letters, no words, no captions, no logos, no watermark, no famous or real identifiable people, no flags"
+# FLUX schnell नकारात्मक शब्द नहीं समझता ("no flags" लिखने से झंडे आ जाते हैं), इसलिए सकारात्मक भाषा
+NEG = "clean uncluttered background, any screens show only simple abstract shapes and colour blocks, ordinary unnamed people"
 
 PROMPT_SYSTEM = """You turn the scene lines of a short Hindi explainer reel into image prompts.
 For EVERY scene index write:
 - "prompt": one English sentence (max 45 words) describing a single concrete picture that shows exactly what that line is about
   (the real objects, place, people and action), set in everyday India (towns, villages, offices, shops, schools of India).
-  People must be ordinary, generic, respectfully shown; never a real or famous person, no religious figures, no flags, no text in the image.
+  People must be ordinary, generic, respectfully shown. Describe only what is visible; do not mention signs, writing, flags or logos at all.
 - "query": 2 to 4 plain English words to search a stock-video library for the same idea (e.g. "farmer using smartphone").
 Different scenes must show different pictures. Return ONLY JSON: {"v":[{"i":0,"prompt":"...","query":"..."}, ...]}"""
 
@@ -269,6 +270,10 @@ def overlay(brand: dict, sc: dict, logo: Image.Image) -> Image.Image:
     for y in range(1240, H):
         d.line([(0, y), (W, y)], fill=(0, 0, 0, int(205 * min(1, (y - 1240) / 420))))
     draw_text(d, W / 2, H - 78, brand.get("site", ""), 30, 700, (255, 255, 255, 200), anchor_center=True)
+    if brand.get("ai_tag"):   # असली जैसे AI चित्र को असली फ़ोटो न समझा जाए
+        tw = text_w(brand["ai_tag"], 26, 700)
+        d.rounded_rectangle([W - tw - 76, 50, W - 40, 96], radius=20, fill=(0, 0, 0, 150))
+        draw_text(d, W - tw - 58, 54, brand["ai_tag"], 26, 700, (255, 255, 255, 235))
     return o
 
 
@@ -431,6 +436,8 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
     """look = "3d" या "real"। नतीजा build.build_video जैसा: video, thumb, duration, voice, caption, title।"""
     os.makedirs(workdir, exist_ok=True)
     brand = dict(flat2d.BRANDS["glovis"], key="glovis")
+    if look == "real":
+        brand["ai_tag"] = "AI चित्र" if lang == "hi" else "AI image"
     lp = os.path.join(flat2d.ASSETS, brand["logo"])
     logo = Image.open(lp).convert("RGBA") if os.path.exists(lp) else None
     scenes = spec["scenes"]
