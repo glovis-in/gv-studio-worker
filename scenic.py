@@ -28,13 +28,14 @@ STYLE = {
     "real": ("photorealistic documentary photograph, natural light, true colours, shallow depth of field, 35mm lens, "
              "everyday Indian setting and ordinary Indian people, vertical composition with the subject in the centre"),
 }
-NEG = "no text, no letters, no words, no captions, no logos, no watermark, no famous or real identifiable people, no flags"
+# FLUX schnell नकारात्मक शब्द नहीं समझता ("no flags" लिखने से झंडे आ जाते हैं), इसलिए सकारात्मक भाषा
+NEG = "clean uncluttered background, any screens show only simple abstract shapes and colour blocks, ordinary unnamed people"
 
 PROMPT_SYSTEM = """You turn the scene lines of a short Hindi explainer reel into image prompts.
 For EVERY scene index write:
 - "prompt": one English sentence (max 45 words) describing a single concrete picture that shows exactly what that line is about
   (the real objects, place, people and action), set in everyday India (towns, villages, offices, shops, schools of India).
-  People must be ordinary, generic, respectfully shown; never a real or famous person, no religious figures, no flags, no text in the image.
+  People must be ordinary, generic, respectfully shown. Describe only what is visible; do not mention signs, writing, flags or logos at all.
 - "query": 2 to 4 plain English words to search a stock-video library for the same idea (e.g. "farmer using smartphone").
 Different scenes must show different pictures. Return ONLY JSON: {"v":[{"i":0,"prompt":"...","query":"..."}, ...]}"""
 
