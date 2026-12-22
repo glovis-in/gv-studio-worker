@@ -133,7 +133,7 @@ def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
     full = f"{prompt}. {STYLE[look]}. {NEG}"
     if _cf_ok():
         try:
-            for payload in ({"prompt": full[:2000], "steps": 6, "seed": seed}, {"prompt": full[:1500]}):
+            for payload in ({"prompt": full[:2000], "steps": 6}, {"prompt": full[:1500]}):
                 try:
                     res = _cf_run("@cf/black-forest-labs/flux-1-schnell", payload)
                 except RuntimeError as e:
