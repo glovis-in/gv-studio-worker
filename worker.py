@@ -27,7 +27,7 @@ def main():
             lang = job["lang"]
             if str(job["product"]).startswith("explainer"):   # फ्लैट 2D एक्सप्लेनर (flat2d.py)
                 import flat2d
-                spec = flat2d.explainer_spec(json.loads(job["fields"] or "{}"), lang, {"explainer_myth": "myth", "explainer_3": "list3"}.get(job["product"], ""))
+                spec = flat2d.explainer_spec(flat2d.topic_fields(json.loads(job["fields"] or "{}"), lang), lang, {"explainer_myth": "myth", "explainer_3": "list3"}.get(job["product"], ""))
                 r = flat2d.build_explainer(spec, lang, wd, bool(int(job.get("voice", 1))), job.get("voice_kind", "f"),
                                            build.tts, build.dur_of, build.music)
             else:

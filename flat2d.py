@@ -341,6 +341,44 @@ class Renderer:
         os.replace(tmp, out)
 
 
+TOPIC_SYSTEM = """You write short vertical explainer reels (30-60 seconds, 9:16) for Global Vision, an Indian IT services brand.
+Given a TOPIC, write the reel's content in the requested LANGUAGE (Hindi: simple everyday Devanagari Hindi, like a sensible,
+experienced friend explaining; English: plain Indian English). Rules: be factual and useful; never invent numbers, dates, prices,
+laws or scheme names you are not sure of (stay general instead); respectful, polite wording only (e.g. "फ़ीस कलेक्शन", never
+"वसूली"); no clickbait, no fear-mongering; every point must be a different, concrete idea about the topic itself.
+Return JSON: {"name": "<on-screen title, max 40 chars>", "tag": "<short subtitle, max 40 chars>",
+"pain": "<opening hook spoken line, one sentence, max 120 chars>",
+"points": [{"title": "<max 28 chars>", "detail": "<one spoken sentence, max 120 chars>"}, x3],
+"solution": "<one-sentence takeaway, max 110 chars>", "cta": "<closing spoken line, max 80 chars>",
+"caption": "<2-3 line social caption ending with 5-8 relevant hashtags>"}"""
+
+
+def topic_fields(f: dict, lang: str, log=print) -> dict:
+    """सिर्फ़ विषय (topic) आया हो तो AI से एक्सप्लेनर के खाने (name, pain, f1-f3, solution, cta, caption) भरता है।
+    जो खाने पैनल में खुद भरे गए हैं वे वैसे ही रहते हैं।"""
+    topic = (f.get("topic") or "").strip()
+    if not topic or (f.get("f1") or "").strip():
+        return f
+    import illustrate
+    if not illustrate.has_key():
+        raise RuntimeError("विषय से दृश्य लिखने के लिए AI कुंजी (ANTHROPIC/GEMINI/GROQ) नहीं मिली — पैनल में बातें खुद लिखें")
+    raw = illustrate._ask(TOPIC_SYSTEM, f"LANGUAGE: {'Hindi' if lang == 'hi' else 'English'}\nTOPIC: {topic}", log) or {}
+    pts = [p for p in (raw.get("points") or []) if isinstance(p, dict) and str(p.get("title") or "").strip()][:3]
+    if len(pts) < 2:
+        raise RuntimeError("AI से विषय की बातें नहीं बनीं — दोबारा कोशिश करें या बातें खुद लिखें")
+    out = dict(f)
+    cut = lambda x, n: " ".join(str(x or "").replace("|", " ").split())[:n]
+    for k, n in (("name", 40), ("tag", 40), ("pain", 140), ("solution", 130), ("cta", 90), ("caption", 600)):
+        if not (out.get(k) or "").strip() and raw.get(k):
+            out[k] = cut(raw[k], n)
+    for i, p in enumerate(pts, 1):
+        out[f"f{i}"] = cut(p.get("title"), 32) + "|" + cut(p.get("detail"), 140)
+    if not (out.get("name") or "").strip():
+        out["name"] = topic[:40]
+    log("विषय से दृश्य लिखे: " + out["name"])
+    return out
+
+
 def explainer_spec(f: dict, lang: str, mode: str = "") -> dict:
     """पैनल के फ़ॉर्म (name, pain, f1-f3, solution, cta, line1/2, caption) से एक्सप्लेनर की दृश्य-सूची।
     name = विषय का शीर्षक, pain = शुरुआती सवाल/हुक, f1-f3 = मुख्य बातें (शीर्षक|विवरण), solution = निष्कर्ष।"""
