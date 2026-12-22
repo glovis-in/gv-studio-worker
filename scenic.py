@@ -124,6 +124,9 @@ def _save_img(data: bytes, out: str) -> bool:
         return False
 
 
+_POLL_OFF = False
+
+
 def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
     """सफल हो तो स्रोत का नाम ("cloudflare"/"pollinations"), वरना ""।"""
     full = f"{prompt}. {STYLE[look]}. {NEG}"
@@ -134,7 +137,8 @@ def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
                 return "cloudflare"
         except Exception as e:
             log(f"तस्वीर: Cloudflare विफल ({str(e)[:120]})")
-    for attempt in range(3):
+    global _POLL_OFF
+    for attempt in range(0 if _POLL_OFF else 3):
         try:
             url = (f"https://image.pollinations.ai/prompt/{quote(full[:900])}"
                    f"?width=768&height=1344&nologo=true&private=true&model=flux&seed={seed}")
@@ -142,6 +146,9 @@ def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
             if r.status_code == 200 and _save_img(r.content, out):
                 return "pollinations"
             log(f"तस्वीर: Pollinations HTTP {r.status_code}")
+            if r.status_code in (401, 402, 403):   # बिना कुंजी की मुफ़्त सीमा ख़त्म — इस वीडियो में दोबारा न आज़माएँ
+                _POLL_OFF = True
+                break
         except Exception as e:
             log(f"तस्वीर: Pollinations विफल ({str(e)[:120]})")
         time.sleep(6 + attempt * 6)   # बिना कुंजी: लगभग 5 सेकंड में एक अनुरोध
