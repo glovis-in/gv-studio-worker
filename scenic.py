@@ -270,6 +270,10 @@ def overlay(brand: dict, sc: dict, logo: Image.Image) -> Image.Image:
     for y in range(1240, H):
         d.line([(0, y), (W, y)], fill=(0, 0, 0, int(205 * min(1, (y - 1240) / 420))))
     draw_text(d, W / 2, H - 78, brand.get("site", ""), 30, 700, (255, 255, 255, 200), anchor_center=True)
+    if brand.get("ai_tag"):   # असली जैसे AI चित्र को असली फ़ोटो न समझा जाए
+        tw = text_w(brand["ai_tag"], 26, 700)
+        d.rounded_rectangle([W - tw - 76, 50, W - 40, 96], radius=20, fill=(0, 0, 0, 150))
+        draw_text(d, W - tw - 58, 54, brand["ai_tag"], 26, 700, (255, 255, 255, 235))
     return o
 
 
@@ -432,6 +436,8 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
     """look = "3d" या "real"। नतीजा build.build_video जैसा: video, thumb, duration, voice, caption, title।"""
     os.makedirs(workdir, exist_ok=True)
     brand = dict(flat2d.BRANDS["glovis"], key="glovis")
+    if look == "real":
+        brand["ai_tag"] = "AI चित्र" if lang == "hi" else "AI image"
     lp = os.path.join(flat2d.ASSETS, brand["logo"])
     logo = Image.open(lp).convert("RGBA") if os.path.exists(lp) else None
     scenes = spec["scenes"]
