@@ -74,9 +74,11 @@ def _ask_free(system: str, prompt: str, log=print) -> dict:
         if raw:
             return raw
     if _cf_ok():
-        for m in ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct"):
+        # Mistral Small पहले: अच्छा JSON, और llama-3.3-70b से लगभग चौथाई खर्च
+        for m in ("@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"):
             try:
                 res = _cf_run(m, {"messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}], "max_tokens": 3000})
+                imgguard.STATS["units"] += float((res.get("usage") or {}).get("neurons") or 0)
                 raw = res.get("response")
                 raw = raw if isinstance(raw, dict) else _json_from(str(raw))
                 if raw:
@@ -419,8 +421,10 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
     scenes = spec["scenes"]
     lines = ["" if sc["kind"] == "outro" else " — ".join(x for x in [sc.get("headline"), " ; ".join(sc.get("bullets") or []), sc.get("narration")] if x)
              for sc in scenes]
-    vis = visual_prompts(lines, spec.get("product", ""), log)
     imgguard.reset()
+    body = [i for i, sc in enumerate(scenes) if sc["kind"] != "outro"]
+    fresh = {body[k] for k in imgguard.slots(len(body))}   # किन दृश्यों को नया चित्र (बाक़ी पिछले का नया रूप)
+    vis = visual_prompts([t if i in fresh else "" for i, t in enumerate(lines)], spec.get("product", ""), log)
     # आवाज़ पहले, ताकि हर दृश्य की लंबाई पता हो
     auds, durs, vok = [], [], False
     for i, sc in enumerate(scenes):
@@ -445,12 +449,16 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
                     clip = cp
                     src["pexels"] = src.get("pexels", 0) + 1
             ip = os.path.join(workdir, f"b{i}.jpg")
-            if clip is None or i == 0:
+            if (clip is None or i == 0) and (i in fresh or last is None):
                 s = gen_image(prompt, look, 1000 + i * 37, ip, log)
                 if s:
                     img = Image.open(ip).convert("RGB")
                     src[s] = src.get(s, 0) + 1
-            if img is not None:
+            if img is None and clip is None and last is not None:
+                # खर्च बचाने/सुरक्षा के लिए: पिछला जाँचा हुआ चित्र नए रूप में (उलटा + दूसरा हिस्सा)
+                img = imgguard.variant(last, i)
+                img.save(ip, "JPEG", quality=92)
+            elif img is not None:
                 last = img
         bgs.append(img if sc["kind"] != "outro" else last)
         clips.append(clip)
