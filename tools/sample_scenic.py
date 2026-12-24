@@ -18,6 +18,9 @@ for look in sys.argv[1:] or ["3d", "real"]:
     shutil.copy(r["video"], f"out/sample_{look}.mp4")
     shutil.copy(r["thumb"], f"out/sample_{look}.jpg")
     print(look, json.dumps({k: r[k] for k in ("duration", "voice", "sources")}, ensure_ascii=False))
+    import imgguard as _g
+    with open("out/units.txt", "a") as fh:
+        fh.write(f"{look}: {_g.summary()}\n")
     for k, fn in enumerate(sorted(os.listdir(f"/tmp/s_{look}"))):
         if fn.startswith("b") and fn.endswith(".jpg"):
             shutil.copy(f"/tmp/s_{look}/{fn}", f"out/{look}_{fn}")
