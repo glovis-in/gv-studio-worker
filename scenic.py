@@ -5,7 +5,8 @@
 
   दृश्य का अंग्रेज़ी विवरण (prompt): AI कुंजी (ANTHROPIC/GEMINI/GROQ) → Cloudflare Workers AI (मुफ़्त सीमा) → Pollinations (बिना कुंजी)
                                     → कुछ न मिले तो पंक्ति ही।
-  तस्वीर: Cloudflare FLUX-1 schnell (CF_ACCOUNT_ID + CF_API_TOKEN, रोज़ 10,000 मुफ़्त neurons) → Pollinations (बिना कुंजी) → ब्रांड रंग।
+  तस्वीर: imgguard.py — Cloudflare FLUX.2 klein (CF_ACCOUNT_ID + CF_API_TOKEN, रोज़ 10,000 मुफ़्त neurons), हर चित्र की
+         मुफ़्त AI जाँच (कटे सिर/गलत अंग/लिखावट), खराब हो तो दोबारा, फिर भी खराब तो ब्रांड रंग।
   असली क्लिप (सिर्फ़ realistic): Pexels (PEXELS_API_KEY, मुफ़्त) से खड़ा वीडियो; न मिले तो असली जैसी तस्वीर।
 
 Pexels की क्लिप लगे तो कैप्शन में "वीडियो: Pexels" जुड़ता है (उनकी शर्त)।
@@ -17,25 +18,27 @@ import requests
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import flat2d
+import imgguard
 
 W, H, FPS = 1080, 1920, 30
 FONTS = flat2d.FONTS
 UA = {"User-Agent": "GlobalVisionStudio/1.0"}
 
 STYLE = {
-    "3d": ("stylised 3D animated feature film still, Pixar-like CGI, soft rounded shapes, expressive friendly characters, "
-           "smooth materials, warm cinematic lighting, vibrant colours, Indian setting, vertical composition with the subject in the centre"),
+    "3d": ("stylised 3D animated feature film still, high quality CGI, soft rounded shapes, friendly Indian characters with warm brown skin "
+           "in everyday Indian clothes, smooth materials, warm cinematic lighting, vibrant colours, Indian setting"),
     "real": ("photorealistic documentary photograph, natural light, true colours, shallow depth of field, 35mm lens, "
-             "everyday Indian setting and ordinary Indian people, vertical composition with the subject in the centre"),
+             "everyday Indian setting and ordinary Indian people in everyday Indian clothes"),
 }
-# FLUX schnell नकारात्मक शब्द नहीं समझता ("no flags" लिखने से झंडे आ जाते हैं), इसलिए सकारात्मक भाषा
-NEG = "clean uncluttered background, any screens show only simple abstract shapes and colour blocks, ordinary unnamed people"
+# बनावट के नियम (कम और पूरे लोग, सादी सतहें) imgguard.py में हैं — तीनों वीडियो-मेकर में एक-से
 
 PROMPT_SYSTEM = """You turn the scene lines of a short Hindi explainer reel into image prompts.
 For EVERY scene index write:
 - "prompt": one English sentence (max 45 words) describing a single concrete picture that shows exactly what that line is about
   (the real objects, place, people and action), set in everyday India (towns, villages, offices, shops, schools of India).
-  People must be ordinary, generic, respectfully shown. Describe only what is visible; do not mention signs, writing, flags or logos at all.
+  People must be ordinary, generic, respectfully shown. Show at most one or two people, whole and clearly separated (never crowds,
+  queues or groups); when the idea can be shown through a place or objects alone, show no people at all.
+  Describe only what is visible; do not mention signs, writing, screens' content, flags or logos at all.
 - "query": 2 to 4 plain English words to search a stock-video library for the same idea (e.g. "farmer using smartphone").
 Different scenes must show different pictures. Return ONLY JSON: {"v":[{"i":0,"prompt":"...","query":"..."}, ...]}"""
 
@@ -126,39 +129,12 @@ def _save_img(data: bytes, out: str) -> bool:
         return False
 
 
-_POLL_OFF = False
-
-
 def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
-    """सफल हो तो स्रोत का नाम ("cloudflare"/"pollinations"), वरना ""।"""
-    full = f"{prompt}. {STYLE[look]}. {NEG}"
-    if _cf_ok():
-        try:
-            for payload in ({"prompt": full[:2000], "steps": 6}, {"prompt": full[:1500]}):
-                try:
-                    res = _cf_run("@cf/black-forest-labs/flux-1-schnell", payload)
-                except RuntimeError as e:
-                    log(f"तस्वीर: Cloudflare ({len(payload)} खाने) विफल: {str(e)[:300]}")
-                    continue
-                if res.get("image") and _save_img(base64.b64decode(res["image"]), out):
-                    return "cloudflare"
-        except Exception as e:
-            log(f"तस्वीर: Cloudflare विफल ({str(e)[:200]})")
-    global _POLL_OFF
-    for attempt in range(0 if _POLL_OFF else 3):
-        try:
-            url = (f"https://image.pollinations.ai/prompt/{quote(full[:900])}"
-                   f"?width=768&height=1344&nologo=true&private=true&model=flux&seed={seed}")
-            r = requests.get(url, headers=UA, timeout=180)
-            if r.status_code == 200 and _save_img(r.content, out):
-                return "pollinations"
-            log(f"तस्वीर: Pollinations HTTP {r.status_code}")
-            if r.status_code in (401, 402, 403):   # बिना कुंजी की मुफ़्त सीमा ख़त्म — इस वीडियो में दोबारा न आज़माएँ
-                _POLL_OFF = True
-                break
-        except Exception as e:
-            log(f"तस्वीर: Pollinations विफल ({str(e)[:120]})")
-        time.sleep(6 + attempt * 6)   # बिना कुंजी: लगभग 5 सेकंड में एक अनुरोध
+    """imgguard: अच्छा मॉडल + नियम + हर चित्र की जाँच + दोबारा। ठीक चित्र बने तो "cloudflare", वरना "" (तब ब्रांड रंग)।
+    बिना जाँच वाली सेवा (Pollinations) अब नहीं — खराब चित्र से बेहतर सादी पृष्ठभूमि।"""
+    r = imgguard.make(prompt, STYLE[look], seed, 720, 1280, log)
+    if r["data"] and _save_img(r["data"], out):
+        return "cloudflare" if r["checked"] else "cloudflare-unchecked"
     return ""
 
 
@@ -444,6 +420,7 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
     lines = ["" if sc["kind"] == "outro" else " — ".join(x for x in [sc.get("headline"), " ; ".join(sc.get("bullets") or []), sc.get("narration")] if x)
              for sc in scenes]
     vis = visual_prompts(lines, spec.get("product", ""), log)
+    imgguard.reset()
     # आवाज़ पहले, ताकि हर दृश्य की लंबाई पता हो
     auds, durs, vok = [], [], False
     for i, sc in enumerate(scenes):
@@ -478,6 +455,7 @@ def build_scenic(spec: dict, look: str, lang: str, workdir: str, voice: bool, vo
         bgs.append(img if sc["kind"] != "outro" else last)
         clips.append(clip)
     log("स्रोत: " + (", ".join(f"{k} {v}" for k, v in src.items()) or "कोई तस्वीर नहीं — ब्रांड रंग"))
+    log(imgguard.summary())
     files = []
     for i, sc in enumerate(scenes):
         f = os.path.join(workdir, f"s{i}.mp4")
