@@ -3,14 +3,14 @@ import json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import build, flat2d, scenic
 
-F = {"name": "मोबाइल-फ़्रेंडली वेबसाइट क्यों ज़रूरी", "tag": "आपके व्यापार के लिए",
-     "pain": "आज ज़्यादातर ग्राहक आपकी वेबसाइट मोबाइल फ़ोन पर ही खोलते हैं।",
-     "f1": "जल्दी खुलती है|तेज़ वेबसाइट पर ग्राहक ज़्यादा देर रुकते हैं।",
-     "f2": "पढ़ने में आसान|छोटी स्क्रीन पर भी साफ़ अक्षर और बड़े बटन।",
-     "f3": "खोज में आगे|मोबाइल-फ़्रेंडली साइट Google खोज में बेहतर दिखती है।",
-     "solution": "Global Vision आपकी वेबसाइट हर फ़ोन के लिए तैयार करता है।",
-     "cta": "आज ही glovis.in पर संपर्क करें।",
-     "caption": "क्या आपकी वेबसाइट मोबाइल पर ठीक खुलती है? #GlobalVision #Website #MobileFriendly"}
+F = {"name": "मध्य प्रदेश के 4 बड़े शिक्षा संस्थान", "tag": "छात्रों के लिए",
+     "pain": "अच्छे कॉलेज की तलाश में छात्र अक्सर दूसरे राज्यों तक जाते हैं।",
+     "f1": "IIT इंदौर|इंजीनियरिंग और शोध के लिए देश के अग्रणी संस्थानों में।",
+     "f2": "IISER भोपाल|विज्ञान की पढ़ाई और शोध के लिए जाना जाता है।",
+     "f3": "AIIMS भोपाल|चिकित्सा शिक्षा और इलाज, दोनों में आगे।",
+     "solution": "सही जानकारी से सही संस्थान चुनना आसान होता है।",
+     "cta": "ऐसी जानकारी के लिए जुड़े रहें।",
+     "caption": "मध्य प्रदेश के बड़े शिक्षा संस्थान #शिक्षा #MadhyaPradesh"}
 os.makedirs("out", exist_ok=True)
 for look in sys.argv[1:] or ["3d", "real"]:
     spec = flat2d.explainer_spec(F, "hi", "")
@@ -18,3 +18,14 @@ for look in sys.argv[1:] or ["3d", "real"]:
     shutil.copy(r["video"], f"out/sample_{look}.mp4")
     shutil.copy(r["thumb"], f"out/sample_{look}.jpg")
     print(look, json.dumps({k: r[k] for k in ("duration", "voice", "sources")}, ensure_ascii=False))
+    for k, fn in enumerate(sorted(os.listdir(f"/tmp/s_{look}"))):
+        if fn.startswith("b") and fn.endswith(".jpg"):
+            shutil.copy(f"/tmp/s_{look}/{fn}", f"out/{look}_{fn}")
+# जाँच-मॉडल ग़लती से अच्छे चित्र तो नहीं ठुकराता (और खराब पकड़ता है)?
+import glob, imgguard
+rows = []
+for f in sorted(glob.glob("tools/qa_inputs/*.jpg")):
+    ok, why = imgguard.check(open(f, "rb").read())
+    rows.append(f"{os.path.basename(f)}: {ok} {why}")
+open("out/qa_inputs.txt", "w").write("\n".join(rows))
+print("\n".join(rows))
