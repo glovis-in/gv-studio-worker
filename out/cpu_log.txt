@@ -1,0 +1,25 @@
+cpus 4 torch 2.16.0+cpu
+VLM load HuggingFaceTB/SmolVLM-500M-Instruct 11
+VLM SmolVLM-500M-Instruct bad_headless_3d.jpg 14.5 NO.
+VLM SmolVLM-500M-Instruct bad_headless_real.jpg 14.5 NO.
+VLM SmolVLM-500M-Instruct bad_text_class_real.jpg 18.8 No.
+VLM SmolVLM-500M-Instruct bad_text_market_3d.jpg 18.7 No.
+VLM SmolVLM-500M-Instruct good_cpu_farmer_3d_s4.jpg 14.5 NO.
+VLM SmolVLM-500M-Instruct good_cpu_farmer_real_s4.jpg 14.4 NO.
+VLM SmolVLM-500M-Instruct good_cpu_students_3d_s4.jpg 14.3 NO.
+VLM SmolVLM-500M-Instruct good_cpu_students_real_s4.jpg 14.4 NO.
+VLM SmolVLM-500M-Instruct good_farmer_3d.jpg 14.4 NO.
+VLM SmolVLM-500M-Instruct good_office_real.jpg 14.6 NO.
+VLM SmolVLM-500M-Instruct good_students_real.jpg 14.1 NO.
+VLM load HuggingFaceTB/SmolVLM-Instruct 30
+VLM SmolVLM-Instruct bad_headless_3d.jpg 51.1 NO.
+VLM SmolVLM-Instruct bad_headless_real.jpg 49.5 YES.
+VLM SmolVLM-Instruct bad_text_class_real.jpg 63.3 NO.
+VLM SmolVLM-Instruct bad_text_market_3d.jpg 64.6 NO.
+VLM SmolVLM-Instruct good_cpu_farmer_3d_s4.jpg 49.5 NO.
+VLM SmolVLM-Instruct good_cpu_farmer_real_s4.jpg 49.2 NO.
+VLM SmolVLM-Instruct good_cpu_students_3d_s4.jpg 49.3 NO.
+VLM SmolVLM-Instruct good_cpu_students_real_s4.jpg 49.9 NO.
+VLM SmolVLM-Instruct good_farmer_3d.jpg 49.5 NO.
+VLM SmolVLM-Instruct good_office_real.jpg 49.3 NO.
+VLM SmolVLM-Instruct good_students_real.jpg 49.9 NO.
