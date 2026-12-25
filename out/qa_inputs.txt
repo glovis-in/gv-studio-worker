@@ -1,0 +1,7 @@
+bad_headless_3d.jpg: None जाँच-मॉडल उपलब्ध नहीं
+bad_headless_real.jpg: None जाँच-मॉडल उपलब्ध नहीं
+bad_text_class_real.jpg: None जाँच-मॉडल उपलब्ध नहीं
+bad_text_market_3d.jpg: None जाँच-मॉडल उपलब्ध नहीं
+good_farmer_3d.jpg: None जाँच-मॉडल उपलब्ध नहीं
+good_office_real.jpg: None जाँच-मॉडल उपलब्ध नहीं
+good_students_real.jpg: None जाँच-मॉडल उपलब्ध नहीं
