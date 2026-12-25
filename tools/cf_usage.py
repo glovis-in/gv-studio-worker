@@ -10,6 +10,7 @@ r = requests.post("https://api.cloudflare.com/client/v4/graphql", headers={"Auth
                   json={"query": q, "variables": {"a": A, "s": start}}, timeout=60)
 print(r.status_code)
 j = r.json()
+print(json.dumps(j)[:1500])
 if j.get("errors"):
     print(json.dumps(j["errors"])[:800])
 rows = (((j.get("data") or {}).get("viewer") or {}).get("accounts") or [{}])[0].get("aiInferenceAdaptiveGroups") or []
