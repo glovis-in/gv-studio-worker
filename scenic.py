@@ -136,7 +136,7 @@ def gen_image(prompt: str, look: str, seed: int, out: str, log=print) -> str:
     बिना जाँच वाली सेवा (Pollinations) अब नहीं — खराब चित्र से बेहतर सादी पृष्ठभूमि।"""
     r = imgguard.make(prompt, STYLE[look], seed, 720, 1280, log)
     if r["data"] and _save_img(r["data"], out):
-        return "cloudflare" if r["checked"] else "cloudflare-unchecked"
+        return "github-cpu" if r.get("local") else ("cloudflare" if r["checked"] else "cloudflare-unchecked")
     return ""
 
 
