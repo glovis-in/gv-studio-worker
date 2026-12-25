@@ -55,5 +55,6 @@ jobs:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          IMG_LOCAL: "1"   # Cloudflare की मुफ़्त सीमा ख़त्म हो तो GitHub के कंप्यूटर पर बिना लोगों वाले चित्र (public repo: मिनट मुफ़्त)
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python worker.py
