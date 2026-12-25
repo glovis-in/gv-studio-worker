@@ -28,6 +28,8 @@ def main():
             if str(job["product"]).startswith("explainer"):   # फ्लैट 2D एक्सप्लेनर (flat2d.py)
                 import flat2d
                 spec = flat2d.explainer_spec(flat2d.topic_fields(json.loads(job["fields"] or "{}"), lang), lang, {"explainer_myth": "myth", "explainer_3": "list3"}.get(job["product"], ""))
+                if job["product"] in ("explainer_sketch", "explainer_chalk"):   # स्टिक-फ़िगर कहानी
+                    spec["sketch"] = job["product"].split("_")[1]
                 if job["product"] in ("explainer_3d", "explainer_real"):   # चित्र/क्लिप वाला एक्सप्लेनर (scenic.py)
                     import scenic
                     r = scenic.build_scenic(spec, "3d" if job["product"] == "explainer_3d" else "real", lang, wd,

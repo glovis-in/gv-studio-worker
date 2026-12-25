@@ -284,6 +284,9 @@ def _html(brand: dict, data: dict, path: str, brand_logo_url: str) -> None:
     b["logo_url"] = brand_logo_url
     page = PAGE % {"F": "file://" + FONTS, "bg": b["bg"], "dot": b["dot"],
                    "brand": json.dumps(b, ensure_ascii=False), "data": json.dumps(data, ensure_ascii=False)}
+    if brand.get("sketch"):   # स्टिक-फ़िगर कहानी शैली (sketch.py)
+        import sketch
+        page = sketch.inject(page, "file://" + FONTS)
     with open(path, "w", encoding="utf-8") as f:
         f.write(page)
 
@@ -320,6 +323,8 @@ class Renderer:
         _html(brand, data, hp, _logo_url(brand))
         self.page.goto("file://" + hp)
         self.page.wait_for_function("document.fonts.ready.then(()=>true)")
+        if brand.get("sketch"):
+            self.page.wait_for_function("window.__sketchReady===true")
         if still_at is not None:
             self.page.evaluate(f"render({still_at})")
             self.page.screenshot(path=out, type="jpeg", quality=92)
@@ -407,6 +412,8 @@ def build_explainer(spec: dict, lang: str, workdir: str, voice: bool, voice_kind
     """दृश्य + आवाज़ (build.tts) + संगीत → final.mp4 + cover.jpg (build.build_video जैसा नतीजा)।"""
     os.makedirs(workdir, exist_ok=True)
     brand = dict(BRANDS["glovis"], key="glovis")
+    if spec.get("sketch"):
+        brand["sketch"] = spec["sketch"]
     scenes = spec["scenes"]
     try:   # हर दृश्य के कथन से मेल खाता चित्र (AI कुंजी हो तो); वरना मानक आइकन
         import illustrate
