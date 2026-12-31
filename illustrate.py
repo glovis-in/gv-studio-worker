@@ -193,13 +193,67 @@ def _groq(system: str, prompt: str) -> dict:
     raise RuntimeError(err or "Groq विफल")
 
 
-def _ask(system: str, prompt: str, log=print):
-    for name, env_names, fn in (("Claude", ("ANTHROPIC_API_KEY",), _claude), ("Gemini", ("GEMINI_API_KEY",), _gemini),
-                                ("Groq", ("GROQ_API_KEY", "AI_API_KEY"), _groq)):
-        if not any(os.environ.get(e, "").strip() for e in env_names):
+def _cloudflare(system: str, prompt: str) -> dict:
+    """Cloudflare Workers AI (रोज़ की मुफ़्त सीमा; वही CF_ACCOUNT_ID / CF_API_TOKEN जो चित्रों में लगते हैं)।"""
+    acct, tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_API_TOKEN", "").strip()
+    err = None
+    for model in dict.fromkeys([os.environ.get("CF_TEXT_MODEL", "").strip(), "@cf/mistralai/mistral-small-3.1-24b-instruct",
+                                "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]):
+        if not model:
+            continue
+        r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
+                          headers={"Authorization": "Bearer " + tok}, timeout=180, json={
+                              "messages": [{"role": "system", "content": system + "\nReturn ONLY the JSON object."},
+                                           {"role": "user", "content": prompt}], "max_tokens": 4000, "temperature": 0.6})
+        if r.status_code != 200:
+            err = f"{model.split('/')[-1]}: HTTP {r.status_code}"
+            if r.status_code in (401, 403, 429) or "neurons" in (r.text or "").lower():
+                break   # टोकन ग़लत या आज की मुफ़्त सीमा ख़त्म
             continue
         try:
-            return fn(system, prompt)
+            res = r.json().get("result") or {}
+            out = res.get("response")
+            if out is None and res.get("choices"):
+                out = (res["choices"][0].get("message") or {}).get("content")
+            return out if isinstance(out, dict) else _json_from(str(out or ""))
+        except Exception as e:
+            err = f"{model.split('/')[-1]}: {e}"
+    raise RuntimeError(err or "Cloudflare विफल")
+
+
+def _pollinations(system: str, prompt: str) -> dict:
+    """Pollinations — बिना key का आख़िरी मुफ़्त विकल्प (कोई गारंटी नहीं, धीमा हो सकता है)।"""
+    r = requests.post("https://text.pollinations.ai/openai", headers={"User-Agent": "GlobalVisionStudio/1.0"}, timeout=180, json={
+        "model": "openai", "response_format": {"type": "json_object"},
+        "messages": [{"role": "system", "content": system + "\nReturn ONLY the JSON object."}, {"role": "user", "content": prompt}]})
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code}")
+    return _json_from(r.json()["choices"][0]["message"]["content"])
+
+
+def _chain(free: bool):
+    c = [("Claude", ("ANTHROPIC_API_KEY",), _claude), ("Gemini", ("GEMINI_API_KEY",), _gemini),
+         ("Groq", ("GROQ_API_KEY", "AI_API_KEY"), _groq)]
+    if free:   # सिर्फ़ विषय-लेखन के लिए; चित्र (SVG) का रास्ता पहले जैसा
+        c.append(("Cloudflare", ("CF_ACCOUNT_ID", "CF_API_TOKEN"), _cloudflare))
+        if os.environ.get("FREE_TEXT", "1") != "0":
+            c.append(("Pollinations", (), _pollinations))
+    return c
+
+
+def _ask(system: str, prompt: str, log=print, free: bool = False):
+    """free=True: Claude → Gemini → Groq के बाद Cloudflare (मुफ़्त सीमा) और Pollinations (बिना key)।"""
+    for name, env_names, fn in _chain(free):
+        if name == "Cloudflare":
+            if not all(os.environ.get(e, "").strip() for e in env_names):
+                continue
+        elif env_names and not any(os.environ.get(e, "").strip() for e in env_names):
+            continue
+        try:
+            out = fn(system, prompt)
+            if free and name in ("Cloudflare", "Pollinations"):
+                log(f"AI: {name} (मुफ़्त बैकअप) से लिखा")
+            return out
         except Exception as e:
             log(f"चित्र: {name} विफल ({str(e)[:140]}) — अगला विकल्प, अगर हो")
     return None
@@ -207,6 +261,12 @@ def _ask(system: str, prompt: str, log=print):
 
 def has_key() -> bool:
     return any(os.environ.get(e, "").strip() for e in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "AI_API_KEY"))
+
+
+def has_free_text() -> bool:
+    """विषय-लेखन के लिए कोई रास्ता है? (key वाली सेवा, Cloudflare, या Pollinations चालू)"""
+    cf = bool(os.environ.get("CF_ACCOUNT_ID", "").strip() and os.environ.get("CF_API_TOKEN", "").strip())
+    return has_key() or cf or os.environ.get("FREE_TEXT", "1") != "0"
 
 
 def scene_art(scenes: list, context: str = "", log=print) -> list:

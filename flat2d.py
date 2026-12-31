@@ -365,9 +365,9 @@ def topic_fields(f: dict, lang: str, log=print) -> dict:
     if not topic or (f.get("f1") or "").strip():
         return f
     import illustrate
-    if not illustrate.has_key():
-        raise RuntimeError("विषय से दृश्य लिखने के लिए AI कुंजी (ANTHROPIC/GEMINI/GROQ) नहीं मिली — पैनल में बातें खुद लिखें")
-    raw = illustrate._ask(TOPIC_SYSTEM, f"LANGUAGE: {'Hindi' if lang == 'hi' else 'English'}\nTOPIC: {topic}", log) or {}
+    if not illustrate.has_free_text():
+        raise RuntimeError("विषय से दृश्य लिखने के लिए कोई AI रास्ता नहीं (ANTHROPIC/GEMINI/GROQ/Cloudflare key नहीं, FREE_TEXT=0) — पैनल में बातें खुद लिखें")
+    raw = illustrate._ask(TOPIC_SYSTEM, f"LANGUAGE: {'Hindi' if lang == 'hi' else 'English'}\nTOPIC: {topic}", log, free=True) or {}
     pts = [p for p in (raw.get("points") or []) if isinstance(p, dict) and str(p.get("title") or "").strip()][:3]
     if len(pts) < 2:
         raise RuntimeError("AI से विषय की बातें नहीं बनीं — दोबारा कोशिश करें या बातें खुद लिखें")
