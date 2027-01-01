@@ -25,7 +25,10 @@ def main():
         wd = f"/tmp/job{jid}"
         try:
             lang = job["lang"]
-            if str(job["product"]).startswith("explainer"):   # फ्लैट 2D एक्सप्लेनर (flat2d.py)
+            if job["product"] == "yojana":   # शासकीय योजना (yojana.py)
+                import yojana
+                r = yojana.build(json.loads(job["fields"] or "{}"), wd, job.get("voice_kind", "f"))
+            elif str(job["product"]).startswith("explainer"):   # फ्लैट 2D एक्सप्लेनर (flat2d.py)
                 import flat2d
                 spec = flat2d.explainer_spec(flat2d.topic_fields(json.loads(job["fields"] or "{}"), lang), lang, {"explainer_myth": "myth", "explainer_3": "list3"}.get(job["product"], ""))
                 if job["product"] in ("explainer_sketch", "explainer_chalk"):   # स्टिक-फ़िगर कहानी
